@@ -1,0 +1,43 @@
+name: Prepare source tree
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Unpack production source
+        run: |
+          set -euo pipefail
+          echo "eb5d9891fc5919ee959ff1086fafac146aa6edbaf73088184f8875915593f93a  gildarah-umami-production-2026-12-14.zip" | sha256sum -c -
+          rm -rf /tmp/source
+          mkdir -p /tmp/source
+          unzip -q gildarah-umami-production-2026-12-14.zip -d /tmp/source
+          root=/tmp/source
+          entries=$(find /tmp/source -mindepth 1 -maxdepth 1 | wc -l)
+          if [ "$entries" -eq 1 ]; then
+            only=$(find /tmp/source -mindepth 1 -maxdepth 1)
+            if [ -d "$only" ]; then
+              root="$only"
+            fi
+          fi
+          test ! -e "$root/.git"
+          count=$(find "$root" -type f | wc -l)
+          echo "Archive file count: $count"
+          test "$count" -eq 2212
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a "$root"/. .
+          count=$(find . -path ./.git -prune -o -type f -print | wc -l)
+          echo "Repository file count: $count"
+          test "$count" -eq 2212
+          ls -la
+          git config user.name "Gildarah"
+          git config user.email "363244216+gildarah-owner@users.noreply.github.com"
+          git add -A
+          git commit -m "Add Gildarah production source"
+          git tag -a gildarah-production-2026-12-14 -m "Gildarah production source 2026-12-14"
+          git push origin HEAD:main
+          git push origin gildarah-production-2026-12-14
