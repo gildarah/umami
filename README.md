@@ -69,4 +69,37 @@ We do not present these stubs as an upstream-ready change. They are
 specific to our deployment. We are sharing the working source
 because the size issue is easier to judge with the code in hand.
 
+To see exactly what changed, compare this tree against the upstream
+Umami v3.5.1 tag/release. The changed areas are:
+
+- `package.json`
+- `pnpm-lock.yaml`
+- `src/lib/clickhouse.ts`
+- `src/lib/kafka.ts`
+- `src/lib/redis.ts`
+- `src/lib/constants.ts`
+- `public/favicon.webp`
+- `README.md`
+
+In those areas: ClickHouse, Kafka, and Redis are local stubs for
+unused code paths in our PostgreSQL-only deployment; Playwright and
+SVGR are removed from the production dependency tree and build
+tooling is moved out of the runtime; and the dashboard website icon
+is served same-origin as `/favicon.webp` instead of through a
+third-party icon service.
+
+Build and run, from the scripts in `package.json` (package manager
+is pnpm):
+
+```sh
+pnpm build
+pnpm start
+```
+
+For development, `package.json` also provides `pnpm dev`. The
+production settings we used are listed above.
+
+The MIT licence and upstream copyright remain intact in `LICENSE`.
+Downloads and forks of this repository are under the MIT licence.
+
 Related issue: umami-software/umami#4890
