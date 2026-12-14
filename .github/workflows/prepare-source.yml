@@ -6,12 +6,14 @@ jobs:
   prepare:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - name: Unpack production source
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          git clone "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" work
+          cd work
+          git checkout main
           echo "eb5d9891fc5919ee959ff1086fafac146aa6edbaf73088184f8875915593f93a  gildarah-umami-production-2026-12-14.zip" | sha256sum -c -
           rm -rf /tmp/source
           mkdir -p /tmp/source
