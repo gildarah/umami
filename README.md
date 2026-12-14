@@ -1,14 +1,8 @@
-# Umami, Gildarah production build
+# Gildarah production build based on Umami
 
-This is Umami v3.5.1 as Gildarah runs it in production, with our
-changes already in place. We publish it so anyone, including the
-Umami maintainers, can pull the approach and judge it on the real
-code and the real numbers, not on a description.
+> This is Gildarah's production build based on Umami v3.5.1. Gildarah is not Umami, not the Umami project, and not affiliated with or endorsed by Umami Software, Inc. Umami is the upstream open-source project by Umami Software, Inc. and its contributors, used under the MIT license. The changes listed here are Gildarah production changes.
 
-Umami is the work of the Umami project and its contributors. This
-repository keeps the upstream license and copyright notices intact.
-Our changes are listed below and marked in the diff against upstream
-v3.5.1.
+We publish this build so anyone, including the Umami maintainers, can pull the approach and judge it on the real code and the real numbers, not on a description. This repository keeps the upstream license and copyright notices intact, and our changes are marked in the diff against upstream v3.5.1.
 
 ## Why we changed it
 
