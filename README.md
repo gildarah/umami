@@ -18,6 +18,13 @@ dependency tree. We removed them from the production install, moved
 build-only tooling out of the runtime path, and used small local
 stubs for the ClickHouse, Kafka, and Redis code paths we do not run.
 
+That was the proven cause of the heavy install: a PostgreSQL-only
+production install was carrying ClickHouse, Kafka, Redis,
+Playwright, and SVGR in its production dependency tree even though
+those paths are not run. Removing or stubbing them and moving build
+tooling out of the runtime produced the measured disk reduction
+below.
+
 We also serve the dashboard website icon from our own origin, a
 932-byte WebP emblem, instead of loading every tracked hostname
 through a third-party icon service.
@@ -33,26 +40,33 @@ through a third-party icon service.
   visit verified after the switch.
 - The real visit recorded the expected country, US.
 
-## Production settings we run
+## Production settings we used
 
-Daily salt rotation, telemetry disabled, MCP off, session replay off,
-heat maps off, error tracking off, no distinct IDs, no public
-shares, bot checking on. Settings values and secrets are not in this
-repository.
+- `DATABASE_TYPE=postgresql`
+- `DISABLE_UPDATES=1`
+- `COLLECT_API_ENDPOINT=/api/collect`
+- `TRACKER_SCRIPT_NAME=script.js`
+- `DISABLE_TELEMETRY=1`
 
 ## Honest caveat
 
 During a later sign-in check on Dec 14, 2026, the page showed a
 loading spinner for several minutes before a reload loaded the
-websites list normally. We have not proven the cause and do not
-attribute that delay to this build or to Umami itself. We are
-investigating separately and will report only what we can prove.
+websites list normally. We investigated that spinner the same day.
+The auth login succeeded, Umami did not restart, no error-log write
+occurred that day, the access log showed no 5xx responses, and
+local heartbeat, login, and tracker requests answered in
+milliseconds. Those facts do not support a server or light-build
+stall. The exact cause of the several-minute spinner remains
+unproven. The evidence fits session expiry or browser behaviour,
+and the slow road into the server, better than an Umami process
+stall, but that is a fit, not proof, and we do not attribute the
+delay to this build or to Umami itself on this evidence.
 
 ## For the Umami maintainers
 
-We are not offering to author a pull request for software that is
-not ours. If you want this outcome upstream, please pull the
-approach into Umami in the shape that fits the project. The measured
-details and the local changes are here so you can judge what is
-worth taking. Related issue:
-https://github.com/umami-software/umami/issues/4890
+We do not present these stubs as an upstream-ready change. They are
+specific to our deployment. We are sharing the working source
+because the size issue is easier to judge with the code in hand.
+
+Related issue: umami-software/umami#4890
