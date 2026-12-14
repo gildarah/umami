@@ -30,16 +30,24 @@ jobs:
           count=$(find "$root" -type f | wc -l)
           echo "Archive file count: $count"
           test "$count" -eq 2212
+          cp .github/workflows/prepare-source.yml /tmp/prepare-source.yml
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           cp -a "$root"/. .
+          for f in .github/workflows/*.yml .github/workflows/*.yaml; do
+            if [ -e "$f" ]; then
+              mv "$f" "$f.txt"
+              echo "Temporarily renamed $f"
+            fi
+          done
+          mkdir -p .github/workflows
+          cp /tmp/prepare-source.yml .github/workflows/prepare-source.yml
           count=$(find . -path ./.git -prune -o -type f -print | wc -l)
-          echo "Repository file count: $count"
-          test "$count" -eq 2212
+          echo "Repository file count including prepare workflow: $count"
+          test "$count" -eq 2213
           ls -la
+          ls -la .github/workflows
           git config user.name "Gildarah"
           git config user.email "363244216+gildarah-owner@users.noreply.github.com"
           git add -A
           git commit -m "Add Gildarah production source"
-          git tag -a gildarah-production-2026-12-14 -m "Gildarah production source 2026-12-14"
           git push origin HEAD:main
-          git push origin gildarah-production-2026-12-14
